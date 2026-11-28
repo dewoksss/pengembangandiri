@@ -1,89 +1,917 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebProfilAriyan</title>
+    <title>Dari Nungguin 'Polling' Sampai Paham 'Webhook' | Learning in Public</title>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar & subtle transitions */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+
+        /* Pulse animation for simulator packets */
+        @keyframes packetRight {
+            0% { left: 10%; opacity: 0; transform: scale(0.8); }
+            15% { opacity: 1; transform: scale(1); }
+            85% { opacity: 1; transform: scale(1); }
+            100% { left: 88%; opacity: 0; transform: scale(0.8); }
+        }
+        @keyframes packetLeft {
+            0% { left: 88%; opacity: 0; transform: scale(0.8); }
+            15% { opacity: 1; transform: scale(1); }
+            85% { opacity: 1; transform: scale(1); }
+            100% { left: 10%; opacity: 0; transform: scale(0.8); }
+        }
+        .animate-packet-right {
+            animation: packetRight 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .animate-packet-left {
+            animation: packetLeft 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+    </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 antialiased transition-colors duration-300 selection:bg-brand-500 selection:text-white">
 
-    <h1 align="center">🌟Profil Pribadi🌟</h1>
-    <hr>
-
-    <div align="center">
-        <a href="#tentang">Tentang Saya</a>
-        <a href="#biodata">Biodata</a>
-        <a href="#pendidikan">Pendidikan</a>
-        <a href="#hobi">Hobi</a>
-        <a href="'#kontak">Kontak</a>
+    <!-- Top Reading Progress Bar -->
+    <div class="fixed top-0 left-0 w-full h-1 z-50 bg-slate-200/50 dark:bg-slate-800/50">
+        <div id="reading-progress" class="h-full bg-gradient-to-r from-brand-500 via-indigo-500 to-emerald-500 w-0 transition-all duration-150"></div>
     </div>
-    <hr>
 
-     <div align="center">
-        <img src="ariyan.jpg" alt="Foto Profil" width="180" height="180"><br>
-        <h2> Ariyan kusharthantho</h2>
-        <p><i>Mahasiswa | Calon Programmer Web</i></p> 
-     </div>
-     <hr>
+    <!-- Sticky Navigation Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand / Blog Logo -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white font-mono font-bold text-lg shadow-sm group-hover:scale-105 transition-transform">
+                    &lt;/&gt;
+                </div>
+                <div>
+                    <span class="font-bold text-slate-900 dark:text-white tracking-tight text-base sm:text-lg">dev.catatan</span>
+                    <span class="hidden sm:inline-block text-xs font-mono text-slate-400 dark:text-slate-500 ml-1.5">/ learning-in-public</span>
+                </div>
+            </a>
 
-<h2 id="tentang"> Tentang Saya</h2>
-<p>
-  Halo! Nama saya <b>Ariyan kusharthantho</b>. Saya adalah mahasiswa aktif jurusan Teknik Informatika yang memiliki minat besar 
-  dalam pengembangan teknologi di dunia <u>Pemrograman web</u> dan <u>Jaringan komputer</u>.
-  Saya memiliki kemampuan komunikasi yang baik dan selalu antusias belajar hal baru, terutama di bidang teknologi, dan suka berbagi ilmu dengan orang lain.
-</p>
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="copyArticleLink()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 transition-all active:scale-95" title="Salin tautan artikel">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Bagikan</span>
+                </button>
 
-<h2 id="biodata"> Biodata Singkat</h2>
-<table border="1" cellpadding="8" cellspacing="0" width="70%">
-  <tr>
-    <td><b>Nama Lengkap</b></td>
-    <td>Ariyan kusharthantho</td>
-  </tr>
-  <tr>
-    <td><b>Tempat, Tanggal Lahir</b></td>
-    <td>16 November 2005</td>
-  </tr>
-  <tr>
-    <td><b>Alamat</b></td>
-    <td>dusun cibeureum rt 01 rw 09 desa sidamulih kecamatan sidamulih kabupaten pangandaran</td>
-  </tr>
-  <tr>
-    <td><b>Email</b></td>
-    <td>dwoksgmg@gmail.com</td>
-  </tr>
-  <tr>
-    <td><b>Telepon</b></td>
-    <td>082116875164</td>
-  </tr>
-</table>
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all active:scale-95" aria-label="Ganti Tema">
+                    <i data-lucide="moon" id="icon-moon" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="sun" id="icon-sun" class="w-4 h-4 block dark:hidden text-amber-500"></i>
+                </button>
+            </div>
+        </div>
+    </header>
 
-<h2 id="pendidikan"> 🎓Pendidikan</h2>
-<ol>
-  <li>SD Negeri 01 Sidamulih (2011 - 2017)</li>
-  <li>SMP Negeri 01 Sidamulih (2017 - 2020)</li>
-  <li>SMA Negeri 01 Pangandaran (2020 - 2023)</li>
-  <li>Universitas Teknologi Bandung - Teknik Informatika (2023 - Sekarang)</li>
-</ol>
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-14 pb-24">
+        
+        <!-- Hero Article Header -->
+        <header class="max-w-3xl mx-auto text-center sm:text-left mb-12 sm:mb-16">
+            <!-- Category / Course Pill -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-900/30 border border-brand-200/80 dark:border-brand-700/50 text-brand-700 dark:text-brand-300 text-xs font-semibold tracking-wide mb-5">
+                <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+                Jurnal Praktikum & Eksplorasi Backend • Semester 5
+            </div>
 
-<h2 id="hobi"> 👾Hobi</h2>
-<ul>
-  <li> Membaca</li>
-  <li> Menulis blog pribadi</li>
-  <li> Bermain Video Game</li>
-  <li> Bermain Bola Volly</li>
-</ul>
+            <!-- Main Title -->
+            <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.18] mb-5">
+                Dari Nungguin <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-500 dark:from-brand-400 dark:to-indigo-400">'Polling'</span> Sampai Paham <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500 dark:from-emerald-400 dark:to-teal-400">'Webhook'</span>: Cerita Belajar Sinkronisasi Data Real-Time
+            </h1>
 
-<h2 id="kontak"> 📞Kontak Saya</h2>
-<p> 
-   Email: <a href="mailto:dwoksgmg@gmail.com">dwoksgmg@gmail.com</a><br>
-   Website: <a href="http://www.LatihanWebDewok.com" target="_blank">http://www.LatihanWebDewok.com</a><br>
-   WhatsApp: <a href="https://wa.me/6282116875164" target="_blank">WhatsApp</a>
-</p>
+            <!-- Subtitle / Lead -->
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-7">
+                Bagaimana proyek tugas kuliah membuat saya sadar bahwa menanyakan status pembayaran ke server setiap 3 detik adalah ide buruk—dan bagaimana arsitektur berbasis <em>event</em> menyelamatkan performa database PostgreSQL saya.
+            </p>
 
-<hr>
-<footer>
-<p align="center"> 🌟Terima kasih telah mengunjungi halaman profil saya🌟</p>
-<p align="center">&copy; 2025 Ariyan kusharthantho | Semangat belajar.</p>
-</footer>
+            <!-- Author Metadata Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-y border-slate-200 dark:border-slate-800/80">
+                <div class="flex items-center justify-center sm:justify-start gap-3.5">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 via-brand-600 to-emerald-500 p-0.5 shrink-0">
+                        <div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center font-bold text-sm text-brand-600 dark:text-brand-400">
+                            TI
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold text-sm text-slate-900 dark:text-white">Raka Pratama</span>
+                            <span class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                Mahasiswa Teknik Informatika
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            <span>29 November 2026</span>
+                            <span>•</span>
+                            <span class="inline-flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-500"></i>
+                                ~5 menit baca
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tags -->
+                <div class="flex flex-wrap items-center justify-center sm:justify-end gap-1.5">
+                    <span class="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-slate-800">#LearningInPublic</span>
+                    <span class="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-slate-800">#BackendDev</span>
+                    <span class="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-slate-800">#Webhooks</span>
+                    <span class="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-slate-800">#PostgreSQL</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Grid: Article + Sticky Sidebar TOC -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            
+            <!-- Left Spacer for visual balance on large screens -->
+            <div class="hidden lg:block lg:col-span-1"></div>
+
+            <!-- Main Article Body -->
+            <article class="lg:col-span-7 space-y-12 text-[16.5px] sm:text-[17px] leading-[1.8] text-slate-700 dark:text-slate-300">
+                
+                <!-- Intro Callout -->
+                <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 italic leading-relaxed">
+                        "Di kelas Pemrograman Web Lanjut dan Basis Data, kita sering belajar membuat endpoint CRUD standar. Tapi begitu aplikasi harus berkomunikasi dengan layanan pihak ketiga secara real-time, teori di slide kuliah langsung diuji di dunia nyata."
+                    </p>
+                </div>
+
+                <!-- CHAPTER 1 -->
+                <section id="bab-1" class="scroll-mt-24 space-y-5">
+                    <div class="flex items-center gap-2.5 text-brand-600 dark:text-brand-400 font-mono text-xs font-semibold uppercase tracking-wider">
+                        <span class="px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-950 border border-brand-200 dark:border-brand-800">Bab 01</span>
+                        <span>Masalah Nyata</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        Jebakan <code class="font-mono text-xl bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md text-rose-600 dark:text-rose-400">setInterval()</code> dan Log Server yang Berisik
+                    </h2>
+                    <p>
+                        Bulan lalu, kelompok saya mendapat tugas membangun prototipe sistem pemesanan tiket seminar kampus yang terintegrasi dengan simulasi <em>payment gateway</em> (QRIS/Virtual Account). Tantangannya sederhana: begitu mahasiswa membayar tagihan di halaman pembayaran eksternal, status tiket di aplikasi kami harus otomatis berubah dari <code class="font-mono text-sm bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">PENDING</code> menjadi <code class="font-mono text-sm bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">PAID</code>.
+                    </p>
+                    <p>
+                        Karena terbiasa dengan pola <strong>Request-Response</strong> konvensional di REST API, solusi pertama yang terlintas di kepala saya adalah <strong>Short Polling</strong>. Logikanya: <em>"Ya sudah, suruh saja frontend nembak endpoint <code class="font-mono text-sm">/api/check-status</code> tiap 3 detik sampai statusnya berubah!"</em>
+                    </p>
+                    <p>
+                        Awalnya terlihat berhasil saat dites sendirian di laptop. Namun, masalah muncul ketika kami melakukan uji coba bersama 25 teman sekelas secara bersamaan:
+                    </p>
+                    <ul class="space-y-2.5 pl-1">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500 shrink-0 mt-1"></i>
+                            <span><strong>Ratusan Request Sia-sia:</strong> Jika 1 user menunggu bayar selama 3 menit, browser mengirim 60 request HTTP yang 59 di antaranya hanya dijawab <em>"Belum bayar"</em>.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="database" class="w-5 h-5 text-rose-500 shrink-0 mt-1"></i>
+                            <span><strong>Beban Koneksi Database:</strong> Setiap request memicu query <code class="font-mono text-sm">SELECT</code> ke PostgreSQL/Supabase, membuat connection pool cepat penuh.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="timer" class="w-5 h-5 text-indigo-500 shrink-0 mt-1"></i>
+                            <span><strong>Tab Ditutup = Data Nyangkut:</strong> Kalau user langsung menutup browser setelah transfer di aplikasi m-banking, polling berhenti dan status di database kami tidak pernah ter-update!</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- INTERACTIVE WIDGET: POLLING VS WEBHOOK SIMULATOR -->
+                <section id="simulasi" class="scroll-mt-24">
+                    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
+                        <!-- Widget Header -->
+                        <div class="px-5 py-4 bg-slate-100/80 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <span class="p-1.5 rounded-lg bg-brand-600 text-white">
+                                    <i data-lucide="activity" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Simulasi Interaktif: Polling vs. Webhook</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Bandingkan efisiensi lalu lintas jaringan secara langsung</p>
+                                </div>
+                            </div>
+                            <!-- Mode Switcher Tabs -->
+                            <div class="inline-flex rounded-xl p-1 bg-slate-200/80 dark:bg-slate-950 border border-slate-300/50 dark:border-slate-800">
+                                <button id="btn-mode-polling" onclick="setSimMode('polling')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+                                    1. Cara Lama (Polling)
+                                </button>
+                                <button id="btn-mode-webhook" onclick="setSimMode('webhook')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                                    2. Cara Baru (Webhook)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Simulation Stage -->
+                        <div class="p-5 sm:p-6 space-y-6">
+                            <!-- Visual Nodes -->
+                            <div class="relative flex items-center justify-between py-6 px-3 sm:px-8 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-dashed border-slate-300 dark:border-slate-800">
+                                <!-- Node Left: App Server -->
+                                <div class="z-10 flex flex-col items-center text-center w-28">
+                                    <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-300 dark:border-indigo-700 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-2 shadow-sm">
+                                        <i data-lucide="server" class="w-6 h-6"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Backend Kita</span>
+                                    <span id="node-left-status" class="mt-1 px-2 py-0.5 rounded text-[10px] font-mono bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800">
+                                        PENDING
+                                    </span>
+                                </div>
+
+                                <!-- Connection Line & Animated Packet Container -->
+                                <div class="flex-1 mx-2 relative h-12 flex items-center">
+                                    <div class="w-full h-0.5 bg-slate-300 dark:bg-slate-700"></div>
+                                    <div id="packet-container" class="absolute inset-0 pointer-events-none"></div>
+                                </div>
+
+                                <!-- Node Right: Payment Provider -->
+                                <div class="z-10 flex flex-col items-center text-center w-28">
+                                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-2 shadow-sm">
+                                        <i data-lucide="credit-card" class="w-6 h-6"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Payment API</span>
+                                    <span id="node-right-status" class="mt-1 px-2 py-0.5 rounded text-[10px] font-mono bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                                        Menunggu User
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Controls & Metrics -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+                                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total HTTP Request</div>
+                                    <div id="metric-requests" class="text-xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">0</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+                                    <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Request Sia-sia (Kosong)</div>
+                                    <div id="metric-wasted" class="text-xl font-bold font-mono text-rose-600 dark:text-rose-400 mt-0.5">0</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center">
+                                    <button id="btn-trigger-payment" onclick="triggerPaymentEvent()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                        <i data-lucide="zap" class="w-4 h-4"></i>
+                                        <span>Simulasi User Bayar!</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Live Mini Console Log -->
+                            <div class="rounded-xl bg-slate-950 text-slate-300 p-3.5 font-mono text-xs border border-slate-800">
+                                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-2 pb-1.5 border-b border-slate-800">
+                                    <span>NETWORK MONITOR LOG</span>
+                                    <button onclick="resetSimulator()" class="text-brand-400 hover:underline">Reset Simulasi</button>
+                                </div>
+                                <div id="sim-console" class="space-y-1 max-h-28 overflow-y-auto text-[11.5px]">
+                                    <div class="text-slate-400">&gt; Mode Polling aktif. Server kita bertanya setiap 1.5 detik...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CHAPTER 2 -->
+                <section id="bab-2" class="scroll-mt-24 space-y-5">
+                    <div class="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-semibold uppercase tracking-wider">
+                        <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800">Bab 02</span>
+                        <span>Titik Balik & Eksperimen</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        "Jangan Tanya Terus, Biar Server yang Kasih Kabar"
+                    </h2>
+                    <p>
+                        Saat berdiskusi dengan asisten laboratorium, beliau melontarkan analogi yang langsung mengubah cara pandang saya:
+                    </p>
+                    <blockquote class="border-l-4 border-emerald-500 pl-4 py-1 my-4 text-slate-800 dark:text-slate-200 font-medium bg-emerald-50/50 dark:bg-emerald-950/20 rounded-r-xl pr-4">
+                        "Polling itu seperti kamu menelepon kurir paket setiap 2 menit untuk tanya 'Sudah sampai depan rumah belum?'. Sedangkan Webhook itu seperti kamu duduk tenang, lalu kurirnya yang memencet bel rumahmu tepat saat paketnya tiba."
+                    </blockquote>
+                    <p>
+                        Secara teknis, <strong>Webhook</strong> (sering disebut <em>Reverse API</em>) membalik arah komunikasi. Alih-alih server kita yang meminta data ke penyedia layanan, kita menyediakan sebuah endpoint URL khusus (misalnya <code class="font-mono text-sm bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">POST /api/webhooks/payment</code>) lalu mendaftarkannya ke dashboard penyedia layanan tersebut.
+                    </p>
+                    <p>
+                        Untuk mengujinya di laptop lokal (<code>localhost:3000</code>) yang tidak bisa diakses dari internet publik, saya belajar menggunakan <em>tunneling tool</em> seperti <strong>ngrok</strong> atau Cloudflare Tunnel. Melihat payload JSON masuk secara otomatis ke terminal Express.js tepat sedetik setelah tombol bayar diklik rasanya seperti momen <em>"Aha!"</em> terbaik semester ini.
+                    </p>
+                </section>
+
+                <!-- CHAPTER 3 -->
+                <section id="bab-3" class="scroll-mt-24 space-y-5">
+                    <div class="flex items-center gap-2.5 text-indigo-600 dark:text-indigo-400 font-mono text-xs font-semibold uppercase tracking-wider">
+                        <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800">Bab 03</span>
+                        <span>Tantangan Teknis & Debugging</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        Tiga Jebakan Klasik Saat Implementasi Webhook
+                    </h2>
+                    <p>
+                        Ternyata, membuat endpoint webhook yang sekadar menerima JSON tidak cukup untuk sistem produksi. Saat melakukan pengujian skenario gagal, saya menemukan tiga masalah kritis:
+                    </p>
+                    <ol class="list-decimal list-inside space-y-2.5 text-slate-700 dark:text-slate-300 font-medium">
+                        <li><strong class="text-slate-900 dark:text-white">Keamanan (Spoofing):</strong> Siapa pun yang tahu URL endpoint kita bisa mengirim request POST palsu seolah-olah sudah membayar. Solusinya adalah verifikasi <strong>HMAC SHA-256 Signature</strong> di header request.</li>
+                        <li><strong class="text-slate-900 dark:text-white">Duplicate Events (Idempotency):</strong> Jika server kita lambat merespons status <code class="font-mono text-sm">200 OK</code>, penyedia webhook akan mengirim ulang event yang sama. Tanpa pengecekan, tiket bisa terbit dua kali!</li>
+                        <li><strong class="text-slate-900 dark:text-white">Race Condition di PostgreSQL:</strong> Dua webhook yang masuk bersamaan dalam milidetik yang sama bisa menimpa status transaksi jika tidak menggunakan <em>atomic update</em> atau transaksi database.</li>
+                    </ol>
+
+                    <p>
+                        Berikut adalah potongan kode receiver Express.js + PostgreSQL yang akhirnya saya racik setelah melewati proses debugging panjang:
+                    </p>
+
+                    <!-- Syntax-Highlighted Code Card -->
+                    <div class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0d1117] shadow-xl my-6">
+                        <!-- Code Window Header -->
+                        <div class="flex items-center justify-between px-4 py-3 bg-[#161b22] border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <div class="flex gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                                </div>
+                                <span class="ml-2 text-xs font-mono text-slate-400">routes/webhook.js</span>
+                            </div>
+                            <button onclick="copyCodeSnippet()" id="copy-code-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span id="copy-code-text">Salin Kode</span>
+                            </button>
+                        </div>
+
+                        <!-- Code Body -->
+                        <pre class="p-4 sm:p-5 overflow-x-auto text-xs sm:text-[13px] font-mono leading-relaxed text-slate-200"><code id="webhook-code-block"><span class="text-purple-400">import</span> express <span class="text-purple-400">from</span> <span class="text-emerald-300">'express'</span>;
+<span class="text-purple-400">import</span> crypto <span class="text-purple-400">from</span> <span class="text-emerald-300">'crypto'</span>;
+<span class="text-purple-400">import</span> { db } <span class="text-purple-400">from</span> <span class="text-emerald-300">'../config/postgres.js'</span>;
+
+<span class="text-purple-400">const</span> router = express.<span class="text-blue-400">Router</span>();
+
+router.<span class="text-blue-400">post</span>(<span class="text-emerald-300">'/webhooks/payment'</span>, <span class="text-purple-400">async</span> (req, res) => {
+  <span class="text-purple-400">try</span> {
+    <span class="text-slate-500">// 1. Verifikasi Signature agar tidak dipalsukan pihak luar</span>
+    <span class="text-purple-400">const</span> signature = req.headers[<span class="text-emerald-300">'x-webhook-signature'</span>];
+    <span class="text-purple-400">const</span> expectedSig = crypto
+      .<span class="text-blue-400">createHmac</span>(<span class="text-emerald-300">'sha256'</span>, process.env.WEBHOOK_SECRET)
+      .<span class="text-blue-400">update</span>(JSON.<span class="text-blue-400">stringify</span>(req.body))
+      .<span class="text-blue-400">digest</span>(<span class="text-emerald-300">'hex'</span>);
+
+    <span class="text-purple-400">if</span> (signature !== expectedSig) {
+      <span class="text-purple-400">return</span> res.<span class="text-blue-400">status</span>(<span class="text-amber-400">401</span>).<span class="text-blue-400">json</span>({ error: <span class="text-emerald-300">'Invalid signature'</span> });
+    }
+
+    <span class="text-purple-400">const</span> { event_id, order_id, status } = req.body;
+
+    <span class="text-slate-500">// 2. Idempotency & Atomic Update di PostgreSQL</span>
+    <span class="text-slate-500">// Hanya update jika status saat ini masih 'PENDING'</span>
+    <span class="text-purple-400">if</span> (status === <span class="text-emerald-300">'SETTLEMENT'</span>) {
+      <span class="text-purple-400">const</span> result = <span class="text-purple-400">await</span> db.<span class="text-blue-400">query</span>(
+        <span class="text-emerald-300">`UPDATE orders 
+         SET status = 'PAID', webhook_event_id = $1, updated_at = NOW()
+         WHERE id = $2 AND status = 'PENDING'
+         RETURNING id`</span>,
+        [event_id, order_id]
+      );
+
+      <span class="text-purple-400">if</span> (result.rowCount === <span class="text-amber-400">0</span>) {
+        <span class="text-slate-500">// Event duplikat atau order sudah diproses sebelumnya</span>
+        <span class="text-purple-400">return</span> res.<span class="text-blue-400">status</span>(<span class="text-amber-400">200</span>).<span class="text-blue-400">json</span>({ message: <span class="text-emerald-300">'Already processed'</span> });
+      }
+    }
+
+    <span class="text-slate-500">// 3. Segera balas 200 OK agar provider tidak melakukan retry</span>
+    <span class="text-purple-400">return</span> res.<span class="text-blue-400">status</span>(<span class="text-amber-400">200</span>).<span class="text-blue-400">json</span>({ received: <span class="text-amber-400">true</span> });
+  } <span class="text-purple-400">catch</span> (err) {
+    console.<span class="text-blue-400">error</span>(<span class="text-emerald-300">'Webhook Error:'</span>, err);
+    <span class="text-purple-400">return</span> res.<span class="text-blue-400">status</span>(<span class="text-amber-400">500</span>).<span class="text-blue-400">json</span>({ error: <span class="text-emerald-300">'Internal Server Error'</span> });
+  }
+});</code></pre>
+                    </div>
+                </section>
+
+                <!-- CHAPTER 4 -->
+                <section id="bab-4" class="scroll-mt-24 space-y-5">
+                    <div class="flex items-center gap-2.5 text-amber-600 dark:text-amber-400 font-mono text-xs font-semibold uppercase tracking-wider">
+                        <span class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800">Bab 04</span>
+                        <span>Pelajaran & Refleksi</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        Apa yang Saya Pelajari dari Proses Ini?
+                    </h2>
+                    <p>
+                        Setelah beralih ke Webhook, jumlah request API di aplikasi proyek kami turun hingga <strong>94%</strong>, latensi update status pembayaran berkurang dari rata-rata 3 detik menjadi di bawah 250 milidetik, dan status tiket tetap akurat meski mahasiswa menutup browser setelah membayar.
+                    </p>
+                    <p>
+                        Lebih dari sekadar sintaks Express.js atau query SQL, ada tiga refleksi besar yang saya bawa pulang sebagai mahasiswa Teknik Informatika:
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="w-8 h-8 rounded-lg bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3">
+                                <i data-lucide="layers" class="w-4 h-4"></i>
+                            </div>
+                            <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-1">Event-Driven Mindset</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                Tidak semua masalah harus diselesaikan dengan bertanya terus-menerus. Sistem modern bekerja jauh lebih hemat sumber daya saat bereaksi terhadap kejadian (<em>events</em>).
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            </div>
+                            <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-1">Defensive Coding</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                Jaringan tidak pernah 100% stabil. Merancang sistem yang idempoten dan memvalidasi signature adalah kebiasaan wajib seorang backend engineer.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+                                <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                            </div>
+                            <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-1">Learning in Public</h4>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                                Menuliskan kembali bug dan solusi dengan bahasa sendiri memaksa otak menyusun ulang konsep abstrak menjadi pemahaman yang benar-benar matang.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bottom Engagement Bar: Claps & Share -->
+                <div class="pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button id="clap-btn" onclick="handleClap()" class="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white dark:bg-slate-900 hover:bg-brand-50 dark:hover:bg-brand-950/50 border border-slate-200 dark:border-slate-800 hover:border-brand-300 dark:hover:border-brand-700 shadow-sm transition-all active:scale-90">
+                            <span class="text-lg group-hover:scale-125 transition-transform">👏</span>
+                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">Apresiasi</span>
+                            <span id="clap-count" class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-300">42</span>
+                        </button>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Klik untuk memberi tepuk tangan!</span>
+                    </div>
+
+                    <button onclick="copyArticleLink()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity">
+                        <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                        <span>Salin Link Artikel</span>
+                    </button>
+                </div>
+
+                <!-- Author Profile Card -->
+                <div class="p-6 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200/60 dark:from-slate-900 dark:to-slate-900/60 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-500 flex items-center justify-center text-white font-bold text-xl shrink-0 shadow-md">
+                        RP
+                    </div>
+                    <div class="space-y-2 flex-1">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900 dark:text-white">Raka Pratama</h3>
+                                <p class="text-xs font-mono text-brand-600 dark:text-brand-400">S1 Teknik Informatika • Backend & Distributed Systems Enthusiast</p>
+                            </div>
+                            <div class="flex items-center justify-center gap-2">
+                                <a href="#bab-1" class="p-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-600 border border-slate-200 dark:border-slate-700 transition-colors" title="GitHub Portfolio">
+                                    <i data-lucide="github" class="w-4 h-4"></i>
+                                </a>
+                                <a href="#bab-1" class="p-2 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-600 border border-slate-200 dark:border-slate-700 transition-colors" title="LinkedIn Profile">
+                                    <i data-lucide="linkedin" class="w-4 h-4"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Mendokumentasikan perjalanan belajar kuliah, eksperimen kode, dan catatan arsitektur perangkat lunak. Percaya bahwa cara terbaik menguasai teknologi adalah dengan membangunnya lalu menuliskannya.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Reader Comments Section -->
+                <section class="pt-4 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-5 h-5 text-brand-500"></i>
+                            <span>Diskusi & Catatan Pembaca (<span id="comment-count">2</span>)</span>
+                        </h3>
+                    </div>
+
+                    <!-- Add Comment Form -->
+                    <form onsubmit="addComment(event)" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="comment-name" required placeholder="Nama kamu (mis. Nadya - TI '24)" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <input type="text" id="comment-role" placeholder="Peran / Mata Kuliah (opsional)" class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <textarea id="comment-text" rows="2" required placeholder="Tulis tanggapan, pertanyaan, atau pengalaman belajarmu..." class="w-full px-3.5 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors">
+                                Kirim Komentar
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Comments List -->
+                    <div id="comments-list" class="space-y-3">
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-sm text-slate-900 dark:text-white">Dimas Saputra</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Asisten Lab Basis Data</span>
+                                </div>
+                                <span class="text-xs text-slate-400">2 jam lalu</span>
+                            </div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">
+                                Penjelasan bagian idempotency dan atomic update di PostgreSQL-nya mantap! Banyak yang sering lupa mengecek kondisi <code class="font-mono text-xs">WHERE status = 'PENDING'</code> saat menerima webhook retry.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold text-sm text-slate-900 dark:text-white">Alya Maharani</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Mahasiswa TI</span>
+                                </div>
+                                <span class="text-xs text-slate-400">1 jam lalu</span>
+                            </div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">
+                                Simulasi interaktifnya ngebantu banget buat ngebayangin bedanya request polling yang numpuk dibanding push webhook. Makasih sudah sharing!
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+            </article>
+
+            <!-- Right Sidebar: Sticky Table of Contents (Desktop) -->
+            <aside class="hidden lg:block lg:col-span-4 sticky top-24 space-y-6">
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-4 flex items-center gap-2">
+                        <i data-lucide="list" class="w-4 h-4 text-brand-500"></i>
+                        Daftar Isi Artikel
+                    </h4>
+                    <nav id="toc-nav" class="space-y-1 text-sm border-l-2 border-slate-200 dark:border-slate-800">
+                        <a href="#bab-1" data-target="bab-1" class="toc-link block pl-4 py-1.5 text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 border-l-2 border-transparent -ml-[2px] transition-all">
+                            1. Masalah Nyata: Jebakan Polling
+                        </a>
+                        <a href="#simulasi" data-target="simulasi" class="toc-link block pl-4 py-1.5 text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 border-l-2 border-transparent -ml-[2px] transition-all">
+                            • Simulasi Interaktif Real-Time
+                        </a>
+                        <a href="#bab-2" data-target="bab-2" class="toc-link block pl-4 py-1.5 text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 border-l-2 border-transparent -ml-[2px] transition-all">
+                            2. Titik Balik: Cara Kerja Webhook
+                        </a>
+                        <a href="#bab-3" data-target="bab-3" class="toc-link block pl-4 py-1.5 text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 border-l-2 border-transparent -ml-[2px] transition-all">
+                            3. Tantangan Teknis & Kode
+                        </a>
+                        <a href="#bab-4" data-target="bab-4" class="toc-link block pl-4 py-1.5 text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 border-l-2 border-transparent -ml-[2px] transition-all">
+                            4. Pelajaran & Refleksi
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Quick Summary Card -->
+                <div class="p-5 rounded-2xl bg-brand-50/70 dark:bg-brand-950/30 border border-brand-200/70 dark:border-brand-800/50 space-y-2.5">
+                    <div class="flex items-center gap-2 text-brand-700 dark:text-brand-300 font-bold text-xs uppercase tracking-wider">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Ringkasan Cepat (TL;DR)</span>
+                    </div>
+                    <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <strong>Polling</strong> memaksa klien bertanya berulang kali ke server (boros bandwidth & DB). <strong>Webhook</strong> mengirim notifikasi HTTP POST instan hanya saat event terjadi—dengan syarat wajib menerapkan validasi signature dan idempotency.
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>Ditulis untuk Tugas Dokumentasi <strong>Learning in Public</strong> • Program Studi Teknik Informatika</p>
+            <p class="mt-1 font-mono text-[11px] text-slate-400">Dibangun dengan HTML5, Tailwind CSS, dan Vanilla JavaScript</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl border border-slate-700 dark:border-slate-200">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+            <span id="toast-message">Tautan berhasil disalin!</span>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 1. DARK / LIGHT MODE TOGGLE
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        // Check system preference or saved theme
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlEl.classList.add('dark');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+
+        // 2. READING PROGRESS BAR & ACTIVE TOC HIGHLIGHTING
+        const progressBar = document.getElementById('reading-progress');
+        const sections = document.querySelectorAll('section[id]');
+        const tocLinks = document.querySelectorAll('.toc-link');
+
+        window.addEventListener('scroll', () => {
+            // Update top progress bar
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            progressBar.style.width = `${Math.min(100, Math.max(0, scrollPercent))}%`;
+
+            // Highlight active Table of Contents section
+            let currentSectionId = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 140;
+                if (scrollTop >= sectionTop) {
+                    currentSectionId = section.getAttribute('id');
+                }
+            });
+
+            tocLinks.forEach(link => {
+                link.classList.remove('text-brand-600', 'dark:text-brand-400', 'font-semibold', 'border-brand-600', 'dark:border-brand-400');
+                link.classList.add('text-slate-600', 'dark:text-slate-400', 'border-transparent');
+                if (link.getAttribute('data-target') === currentSectionId) {
+                    link.classList.remove('text-slate-600', 'dark:text-slate-400', 'border-transparent');
+                    link.classList.add('text-brand-600', 'dark:text-brand-400', 'font-semibold', 'border-brand-600', 'dark:border-brand-400');
+                }
+            });
+        });
+
+        // 3. TOAST NOTIFICATION & CLIPBOARD HELPERS
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function copyTextFallback(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Gagal menyalin teks:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function copyArticleLink() {
+            copyTextFallback(window.location.href);
+            showToast('Tautan artikel berhasil disalin ke clipboard!');
+        }
+
+        function copyCodeSnippet() {
+            const codeText = document.getElementById('webhook-code-block').innerText;
+            copyTextFallback(codeText);
+            const btnText = document.getElementById('copy-code-text');
+            btnText.textContent = 'Tersalin!';
+            showToast('Potongan kode Express.js berhasil disalin!');
+            setTimeout(() => {
+                btnText.textContent = 'Salin Kode';
+            }, 2000);
+        }
+
+        // 4. INTERACTIVE SIMULATOR: POLLING VS WEBHOOK
+        let simMode = 'polling';
+        let reqCount = 0;
+        let wastedCount = 0;
+        let isPaid = false;
+        let pollingInterval = null;
+
+        const simConsole = document.getElementById('sim-console');
+        const packetContainer = document.getElementById('packet-container');
+        const metricRequests = document.getElementById('metric-requests');
+        const metricWasted = document.getElementById('metric-wasted');
+        const nodeLeftStatus = document.getElementById('node-left-status');
+        const nodeRightStatus = document.getElementById('node-right-status');
+
+        function appendLog(msg, colorClass = 'text-slate-300') {
+            const line = document.createElement('div');
+            line.className = colorClass;
+            const time = new Date().toLocaleTimeString('id-ID', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            line.textContent = `[${time}] ${msg}`;
+            simConsole.appendChild(line);
+            simConsole.scrollTop = simConsole.scrollHeight;
+        }
+
+        function spawnPacket(direction, label, colorBg) {
+            const pkt = document.createElement('div');
+            pkt.className = `absolute top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold text-white shadow-md whitespace-nowrap ${colorBg} ${direction === 'right' ? 'animate-packet-right' : 'animate-packet-left'}`;
+            pkt.textContent = label;
+            packetContainer.appendChild(pkt);
+            setTimeout(() => pkt.remove(), 950);
+        }
+
+        function updateMetricsUI() {
+            metricRequests.textContent = reqCount;
+            metricWasted.textContent = wastedCount;
+        }
+
+        function startPollingLoop() {
+            clearInterval(pollingInterval);
+            pollingInterval = setInterval(() => {
+                if (simMode !== 'polling' || isPaid) return;
+                
+                reqCount++;
+                wastedCount++;
+                updateMetricsUI();
+                spawnPacket('right', 'GET /status?', 'bg-amber-500');
+                appendLog('GET /api/check-status -> 200 OK { status: "PENDING" } (Sia-sia)', 'text-amber-400');
+            }, 1600);
+        }
+
+        function setSimMode(mode) {
+            simMode = mode;
+            const btnPolling = document.getElementById('btn-mode-polling');
+            const btnWebhook = document.getElementById('btn-mode-webhook');
+
+            if (mode === 'polling') {
+                btnPolling.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+                btnWebhook.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+            } else {
+                btnWebhook.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+                btnPolling.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+            }
+            resetSimulator();
+        }
+
+        function triggerPaymentEvent() {
+            if (isPaid) {
+                showToast('Pembayaran sudah disimulasikan. Klik Reset untuk mengulang.');
+                return;
+            }
+            isPaid = true;
+            nodeRightStatus.textContent = 'SETTLEMENT';
+            nodeRightStatus.className = 'mt-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-400/50';
+
+            if (simMode === 'polling') {
+                clearInterval(pollingInterval);
+                appendLog('User menyelesaikan pembayaran di Payment API...', 'text-emerald-400');
+                setTimeout(() => {
+                    reqCount++;
+                    updateMetricsUI();
+                    spawnPacket('right', 'GET /status?', 'bg-brand-500');
+                    setTimeout(() => {
+                        spawnPacket('left', '200: PAID', 'bg-emerald-500');
+                        nodeLeftStatus.textContent = 'PAID';
+                        nodeLeftStatus.className = 'mt-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-400/50';
+                        appendLog(`GET /api/check-status -> PAID! (Total ${wastedCount} request terbuang sebelumnya)`, 'text-emerald-400 font-bold');
+                    }, 500);
+                }, 700);
+            } else {
+                // Webhook mode: 0 polling requests, instant push!
+                reqCount++;
+                updateMetricsUI();
+                spawnPacket('left', 'POST /webhook', 'bg-emerald-500');
+                appendLog('Event terjadi! Payment API langsung mendorong POST /webhooks/payment', 'text-emerald-400');
+                setTimeout(() => {
+                    nodeLeftStatus.textContent = 'PAID';
+                    nodeLeftStatus.className = 'mt-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-400/50';
+                    appendLog('Database PostgreSQL ter-update instan! 0 request sia-sia.', 'text-emerald-300 font-bold');
+                }, 750);
+            }
+        }
+
+        function resetSimulator() {
+            clearInterval(pollingInterval);
+            reqCount = 0;
+            wastedCount = 0;
+            isPaid = false;
+            updateMetricsUI();
+
+            nodeLeftStatus.textContent = 'PENDING';
+            nodeLeftStatus.className = 'mt-1 px-2 py-0.5 rounded text-[10px] font-mono bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-800';
+            nodeRightStatus.textContent = 'Menunggu User';
+            nodeRightStatus.className = 'mt-1 px-2 py-0.5 rounded text-[10px] font-mono bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+
+            simConsole.innerHTML = '';
+            if (simMode === 'polling') {
+                appendLog('Mode Polling aktif. Backend kita terus bertanya tiap 1.6 detik...', 'text-slate-400');
+                startPollingLoop();
+            } else {
+                appendLog('Mode Webhook aktif. Backend kita diam hemat CPU menunggu event masuk...', 'text-emerald-400');
+            }
+        }
+
+        // Start default simulator on load
+        startPollingLoop();
+
+        // 5. INTERACTIVE CLAPS & COMMENTS
+        let claps = 42;
+        function handleClap() {
+            claps++;
+            document.getElementById('clap-count').textContent = claps;
+            showToast('Terima kasih atas apresiasinya! 👏');
+        }
+
+        function addComment(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('comment-name');
+            const roleInput = document.getElementById('comment-role');
+            const textInput = document.getElementById('comment-text');
+
+            const name = nameInput.value.trim();
+            const role = roleInput.value.trim() || 'Pembaca';
+            const text = textInput.value.trim();
+
+            if (!name || !text) return;
+
+            const list = document.getElementById('comments-list');
+            const card = document.createElement('div');
+            card.className = 'p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-brand-200 dark:border-brand-800/60 transition-all';
+            
+            // Safe DOM creation to avoid XSS
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'flex items-center justify-between mb-1.5';
+
+            const authorGroup = document.createElement('div');
+            authorGroup.className = 'flex items-center gap-2';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'font-semibold text-sm text-slate-900 dark:text-white';
+            nameSpan.textContent = name;
+
+            const roleSpan = document.createElement('span');
+            roleSpan.className = 'text-[11px] px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-300';
+            roleSpan.textContent = role;
+
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'text-xs text-slate-400';
+            timeSpan.textContent = 'Baru saja';
+
+            authorGroup.appendChild(nameSpan);
+            authorGroup.appendChild(roleSpan);
+            headerDiv.appendChild(authorGroup);
+            headerDiv.appendChild(timeSpan);
+
+            const bodyP = document.createElement('p');
+            bodyP.className = 'text-sm text-slate-600 dark:text-slate-300';
+            bodyP.textContent = text;
+
+            card.appendChild(headerDiv);
+            card.appendChild(bodyP);
+            list.prepend(card);
+
+            const countEl = document.getElementById('comment-count');
+            countEl.textContent = parseInt(countEl.textContent, 10) + 1;
+
+            nameInput.value = '';
+            roleInput.value = '';
+            textInput.value = '';
+            showToast('Komentar berhasil ditambahkan!');
+        }
+    </script>
 </body>
 </html>
